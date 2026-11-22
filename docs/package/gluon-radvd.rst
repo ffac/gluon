@@ -15,6 +15,11 @@ be launched with.
 providing such arguments in order to announce default routes for Layer 3 meshes,
 while only announcing prefixes for Layer 2 meshes.
 
+A package may replace the arguments by installing an executable
+``/lib/gluon/radvd/arguments.override``. It is used instead of
+``/lib/gluon/radvd/arguments`` if it exists. If the selected script exits with
+a non-zero status or prints nothing, ``uradvd`` is not started.
+
 site.conf
 ---------
 

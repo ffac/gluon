@@ -4,11 +4,20 @@ USE_PROCD=1
 START=50
 
 start_service() {
-	[ -x /lib/gluon/radvd/arguments ] || return 1
+	local script=/lib/gluon/radvd/arguments
+	local arguments
+
+	# Another package may replace the arguments completely
+	[ -x /lib/gluon/radvd/arguments.override ] && script=/lib/gluon/radvd/arguments.override
+	[ -x "$script" ] || return 1
+
+	# No arguments (or an error) means that uradvd must not be started
+	arguments=$("$script") || return 1
+	[ -n "$arguments" ] || return 1
 
 	procd_open_instance
-	# shellcheck disable=SC2046
-	procd_set_param command /usr/sbin/uradvd $(/lib/gluon/radvd/arguments)
+	# shellcheck disable=SC2086
+	procd_set_param command /usr/sbin/uradvd $arguments
 	procd_set_param respawn "${respawn_threshold:-3600}" "${respawn_timeout:-5}" "${respawn_retry:-5}"
 	procd_set_param stderr 1
 	procd_close_instance
